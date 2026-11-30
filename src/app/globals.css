@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: oklch(0.99 0.002 154);
+  --bg-subtle: oklch(0.968 0.004 154);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.972 0.004 154);
+  --fg: oklch(0.12 0.008 154);
+  --fg-muted: oklch(0.42 0.010 154);
+  --fg-subtle: oklch(0.56 0.009 154);
+  --border: oklch(0.915 0.005 154);
+  --border-strong: oklch(0.835 0.010 154);
+  --accent: oklch(0.54 0.165 154);
+  --accent-fg: oklch(1 0 0);
+  --accent-soft: oklch(0.955 0.032 154);
+  --accent-ink: oklch(0.32 0.115 154);
+  --warn: oklch(0.68 0.15 65);
+  --danger: oklch(0.58 0.20 25);
+  --shadow: 0 1px 2px oklch(0.1 0.02 154 / 0.04), 0 10px 28px -12px oklch(0.1 0.02 154 / 0.08);
+}
+
+.dark {
+  --bg: oklch(0.095 0.004 155);
+  --bg-subtle: oklch(0.125 0.006 155);
+  --surface: oklch(0.155 0.007 155);
+  --surface-2: oklch(0.195 0.010 155);
+  --fg: oklch(0.965 0.003 155);
+  --fg-muted: oklch(0.71 0.008 155);
+  --fg-subtle: oklch(0.53 0.010 155);
+  --border: oklch(0.235 0.008 155);
+  --border-strong: oklch(0.315 0.012 155);
+  --accent: oklch(0.66 0.145 155);
+  --accent-fg: oklch(0.11 0.015 155);
+  --accent-soft: oklch(0.20 0.036 155);
+  --accent-ink: oklch(0.84 0.095 155);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 16px 40px -16px oklch(0 0 0 / 0.7);
+}
+
+@theme {
+  /* Extra-wide screens: the dashboard gains a card column. */
+  --breakpoint-3xl: 106.25rem; /* 1700px */
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --shadow-soft: var(--shadow);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-shimmer: shimmer 1.6s infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes shimmer {
+    100% { transform: translateX(100%); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+button:not(:disabled):not([class*="cursor-"]),
+[role="button"]:not([aria-disabled="true"]):not([class*="cursor-"]),
+[role="tab"]:not([aria-disabled="true"]):not([class*="cursor-"]),
+[role="switch"]:not([aria-disabled="true"]):not([class*="cursor-"]),
+[role="option"]:not([aria-disabled="true"]):not([class*="cursor-"]),
+a[href]:not([class*="cursor-"]),
+summary:not([class*="cursor-"]),
+select:not([class*="cursor-"]),
+label[for]:not([class*="cursor-"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dot-grid {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Event location map (src/components/dashboard/location-map-dialog.tsx)
+   --------------------------------------------------------------------------- */
+.leaflet-container.leaflet-container {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--surface-2);
+}
+/* dark mode: darken OSM tiles */
+.dark .leaflet-container.leaflet-container .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6);
+}
+.leaflet-container.leaflet-container .leaflet-tile-pane { filter: saturate(0.85); }
+.leaflet-container.leaflet-container .wf-line {
+  stroke: var(--accent);
+  filter: drop-shadow(0 2px 6px color-mix(in oklab, var(--accent) 45%, transparent));
+}
+.leaflet-container.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  color: var(--fg-subtle);
+  border-top-left-radius: 8px;
+  font-size: 10px;
+}
+.leaflet-container.leaflet-container .leaflet-control-attribution a { color: var(--fg-muted); }
+.leaflet-container.leaflet-container .leaflet-bar a {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--border);
+}
+.leaflet-container.leaflet-container .leaflet-tooltip {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+}
+.wf-venue { display: block; filter: drop-shadow(0 6px 10px oklch(0.2 0.05 162 / 0.35)); animation: wf-drop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.wf-you { position: relative; display: block; width: 18px; height: 18px; }
+.wf-you-dot { position: absolute; inset: 3px; border-radius: 9999px; background: oklch(0.6 0.17 250); box-shadow: 0 0 0 3px var(--surface); }
+.wf-you-ring { position: absolute; inset: -6px; border-radius: 9999px; background: oklch(0.6 0.17 250 / 0.28); animation: wf-pulse 2s ease-out infinite; }
+.wf-you-tag { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); padding: 1px 7px; border-radius: 9999px; background: var(--fg); color: var(--bg); font-size: 10px; font-weight: 700; white-space: nowrap; }
+@keyframes wf-pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes wf-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wf-you-ring, .wf-venue { animation: none; } }
+
+/* Keep native hardware-accelerated scrolling for high-refresh 60/120fps responsiveness */
+
+/* ---------------------------------------------------------------------------
+   Browser surfaces + landing page (src/components/landing/*)
+   --------------------------------------------------------------------------- */
+:root {
+  /* The closing band is ink in both themes, lifted slightly in dark so it still reads as a band. */
+  --band: oklch(0.17 0.022 158);
+  --band-fg: oklch(0.97 0.006 155);
+  --band-muted: oklch(0.76 0.02 155);
+  --band-line: oklch(0.32 0.03 158);
+}
+.dark {
+  --band: oklch(0.175 0.03 158);
+  --band-fg: oklch(0.97 0.006 155);
+  --band-muted: oklch(0.74 0.02 155);
+  --band-line: oklch(0.3 0.035 158);
+}
+
+@theme inline {
+  --color-brand: var(--brand, var(--accent-ink));
+  --color-brand-light: var(--brand-light, var(--brand, var(--accent-ink)));
+  --color-band: var(--band);
+  --color-band-fg: var(--band-fg);
+  --color-band-muted: var(--band-muted);
+  --color-band-line: var(--band-line);
+}
+
+html {
+  scrollbar-color: var(--border-strong) transparent;
+  caret-color: var(--accent);
+}
+
+/* Landing: the marquee and the radar sweep stop when their section is off-screen. */
+.paused-offscreen[data-inview="false"] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes wf-sweep { to { transform: rotate(360deg); } }
+/* Uses the individual `translate` property (the tile's tilt is a static `rotate`), so the browser can run it
+   on the compositor; a keyframe containing var() would be recomputed on the main thread every frame. */
+@keyframes wf-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+@keyframes wf-rise { to { transform: translate3d(0, -33.3333%, 0); } }
+@keyframes wf-ping-ring {
+  0% { transform: scale(0.55); opacity: 0.7; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes wf-fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.wf-fade-in { opacity: 0; animation: wf-fade-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .wf-fade-in { opacity: 1; animation: none !important; }
+  .wf-sweep, .wf-ping-ring, .wf-rise { animation: none !important; }
+}
+
+/* Lenis (landing smooth scroll) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ---------------------------------------------------------------------------
+   Landing palette: lighter than the app. Soft charcoal instead of near-black for text, buttons
+   and the dark bands; a brighter, lighter green; faintly green-tinted grounds. Scoped to `.landing`
+   (the landing page root) so the dashboard keeps its own tokens.
+   --------------------------------------------------------------------------- */
+.landing {
+  --bg: oklch(0.985 0.009 150);
+  --bg-subtle: oklch(0.962 0.018 150);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.972 0.012 150);
+  --fg: oklch(0.29 0.014 155);
+  --fg-muted: oklch(0.46 0.013 155);
+  --fg-subtle: oklch(0.58 0.011 155);
+  --border: oklch(0.915 0.014 152);
+  --border-strong: oklch(0.84 0.022 152);
+  --accent: oklch(0.73 0.17 152);
+  --accent-fg: oklch(0.22 0.045 155);
+  --accent-soft: oklch(0.945 0.06 152);
+  --accent-ink: oklch(0.49 0.145 152);
+  --brand: oklch(0.6 0.17 152); /* large display text: lighter than --accent-ink, still 3:1+ on white */
+  --brand-light: oklch(0.66 0.17 152); /* the lightest green that still keeps 3:1 for large display text */
+  /* The closing panel follows the colour mode: a fresh mint panel in light mode (charcoal text), the
+     dark green-charcoal panel in dark mode (see .dark .landing). */
+  --band: oklch(0.945 0.05 152);
+  --band-fg: oklch(0.27 0.02 155);
+  --band-muted: oklch(0.45 0.03 155);
+  --band-line: oklch(0.86 0.045 152);
+  background: var(--bg);
+  color: var(--fg);
+}
+.dark .landing {
+  --bg: oklch(0.225 0.012 155);
+  --bg-subtle: oklch(0.255 0.014 155);
+  --surface: oklch(0.285 0.015 155);
+  --surface-2: oklch(0.315 0.017 155);
+  --fg: oklch(0.955 0.006 155);
+  --fg-muted: oklch(0.78 0.012 155);
+  --fg-subtle: oklch(0.64 0.012 155);
+  --border: oklch(0.355 0.016 155);
+  --border-strong: oklch(0.43 0.02 155);
+  --accent: oklch(0.78 0.16 152);
+  --accent-fg: oklch(0.2 0.04 155);
+  --accent-soft: oklch(0.355 0.06 152);
+  --accent-ink: oklch(0.87 0.12 152);
+  --brand: oklch(0.8 0.16 152);
+  --brand-light: oklch(0.85 0.15 152);
+  --band: oklch(0.365 0.026 158);
+  --band-fg: oklch(0.98 0.006 155);
+  --band-muted: oklch(0.82 0.02 155);
+  --band-line: oklch(0.47 0.03 158);
+}
+
+/* The landing page skips the full-screen noise overlay: a fixed, page-sized layer costs frames on every scroll. */
+body:has(.landing).grain::before { display: none; }
+
+/* While the hero is being blurred it is one static layer for the GPU: hold its CSS animations still. */
+[data-hero-frozen="true"] *,
+[data-hero-frozen="true"] *::before,
+[data-hero-frozen="true"] *::after { animation-play-state: paused !important; }
+
+/* Phones: never let the browser inflate text on its own (it breaks the landing layout). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Onboarding form steps (Skills, Categories): one readable type scale, matching the landing page's body sizes.
+   Scoped to .onb-type so the shared TagInput / sections keep their compact sizing in the dashboard editor. */
+.onb-type label { font-size: 15px; font-weight: 600; }
+.onb-type input, .onb-type input.text-sm, .onb-type textarea { font-size: 16px; }
+.onb-type textarea { line-height: 1.6; min-height: 8rem; }
+.onb-type .text-xs { font-size: 14px; line-height: 1.5; }
+.onb-type .text-sm { font-size: 15px; }
+.onb-type .text-\[13px\] { font-size: 15px; }
+.onb-type .text-\[11px\] { font-size: 13px; }
+.onb-type .h-7 { height: 2.25rem; }
+.onb-type .h-8 { height: 2.5rem; }
+
+/* Phones and tablets: iOS zooms the page when a focused field is under 16px, so the Goals textarea matches the inputs. */
+@media (max-width: 1023px) {
+  .onb-type textarea, .onb-type textarea.text-sm { font-size: 16px; }
+  .onb-type .h-7 { height: 2.5rem; }
+}
